@@ -1,0 +1,8 @@
+aiogram
+asyncpg
+sqlalchemy
+alembic
+python-dotenv
+pydantic
+loguru
+pydantic-settings
