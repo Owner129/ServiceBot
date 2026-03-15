@@ -1,15 +1,35 @@
-from aiogram.types import ReplyKeyboardMarkup, KeyboardButton
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
+
 
 def main_menu():
 
-    keyboard = ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text="🔧 Services")],
-            [KeyboardButton(text="📸 Our works")],
-            [KeyboardButton(text="📅 Book appointment")],
-            [KeyboardButton(text="👤 My account")]
-        ],
-        resize_keyboard=True
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="🔧 Services",
+                    callback_data="services"
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="📸 Our works",
+                    callback_data="our_works"
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="📅 Book appointment",
+                    callback_data="book_appointment"
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="👤 My account",
+                    callback_data="my_account"
+                )
+            ]
+        ]
     )
 
     return keyboard

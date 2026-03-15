@@ -10,12 +10,17 @@ async def get_services():
     await conn.close()
 
     return rows
-async def create_booking(user_id, service_id, date, time):
+async def get_service(service_id):
     conn = await connect()
 
-    rows = await conn.fetch("INSERT INTO booking"
-                            "VALUES (user_id, service_id, date, time)",)
-    return rows
+    service = await conn.fetchrow(
+        "SELECT * FROM services WHERE service_id = $1",
+        service_id
+    )
+
+    await conn.close()
+
+    return service
 async def create_user(messenger_id, phone, first_name, last_name, car_brand,car_model, car_plate):
 
     conn = await connect()
@@ -178,3 +183,74 @@ async def delete_service_db(service_id):
         service_id
     )
     await  conn.close()
+async def get_all_bookings():
+
+    conn = await connect()
+
+    rows = await conn.fetch("""
+        SELECT 
+        services.name, booking.date, booking.time,
+        users.first_name, users.last_name, users.phone, users.car_brand, users.car_model
+        FROM booking
+        JOIN services 
+        ON booking.service_id = services.service_id
+        JOIN users
+        ON booking.user_id = users.id
+        ORDER BY booking.date, booking.time
+    """)
+
+    await conn.close()
+
+    return rows
+
+#BOOKING
+async def get_booked_times(date):
+
+    conn = await connect()
+
+    rows = await conn.fetch("""
+        SELECT time
+        FROM booking
+        WHERE date = $1
+    """, date)
+
+    await conn.close()
+
+    return [str(row["time"])[:5] for row in rows]
+async def create_booking(user_id, service_id, date, time):
+    conn = await connect()
+    rows = await conn.fetch("""
+                            INSERT INTO booking (user_id, service_id, date, time)
+                            VALUES ($1, $2, $3, $4) RETURNING *
+                            """, user_id, service_id, date, time)
+    await conn.close()
+    return rows
+async def get_bookings(user_id):
+
+    conn = await connect()
+
+    rows = await conn.fetch("""
+        SELECT 
+            services.name,
+            booking.date,
+            booking.time
+        FROM booking
+        JOIN services 
+            ON booking.service_id = services.service_id
+        WHERE booking.user_id = $1
+        ORDER BY booking.date, booking.time
+    """, user_id)
+
+    await conn.close()
+
+    return rows
+async def delete_booking(user_id):
+
+    conn = await connect()
+
+    await conn.execute(
+        "DELETE FROM booking WHERE booking.user_id = $1",
+        user_id
+    )
+
+    await conn.close()

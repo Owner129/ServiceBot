@@ -6,7 +6,7 @@ from config import settings
 from states.admin_states import AddService, EditService, DeleteService
 from keyboards.admin_kb import admin_menu, edit_service_menu
 from database.queries import add_service, get_services, update_service_name, update_service_description, \
-    update_service_price, update_service_duration, delete_service_db
+    update_service_price, update_service_duration, delete_service_db, get_all_bookings
 
 router = Router()
 
@@ -29,15 +29,15 @@ async def admin_panel(message: Message):
 
 
 #ADD SERVICE
-@router.message(F.text == "➕ Add service")
-async def add_service_start(message: Message, state: FSMContext):
+@router.callback_query(F.data == "add_service")
+async def add_service_start(callback: CallbackQuery, state: FSMContext):
 
-    if not is_admin(message.from_user.id):
+    if not is_admin(callback.from_user.id):
         return
 
     await state.set_state(AddService.name)
 
-    await message.answer("Enter service name")
+    await callback.message.answer("Enter service name")
 @router.message(AddService.name)
 async def add_service_name(message: Message, state: FSMContext):
 
@@ -79,10 +79,10 @@ async def add_service_duration(message: Message, state: FSMContext):
     await state.clear()
 
 
-@router.message(F.text == "📋 Services list")
-async def services_list(message: Message):
+@router.callback_query(F.data == "list_services")
+async def services_list(callback: CallbackQuery):
 
-    if not is_admin(message.from_user.id):
+    if not is_admin(callback.from_user.id):
         return
 
     services = await get_services()
@@ -92,14 +92,14 @@ async def services_list(message: Message):
     for service in services:
         text += f"{service['service_id']} - {service['name']} (£{service['price']})\n"
 
-    await message.answer(text)
+    await callback.message.answer(text)
 
 
 #EDIT SERVICE
-@router.message(F.text == "✏️ Edit service")
-async def edit_service(message: Message, state: FSMContext):
+@router.callback_query(F.data == "edit_service")
+async def edit_service(callback: CallbackQuery, state: FSMContext):
 
-    if not is_admin(message.from_user.id):
+    if not is_admin(callback.from_user.id):
         return
 
     services = await get_services()
@@ -109,7 +109,7 @@ async def edit_service(message: Message, state: FSMContext):
     for service in services:
         text += f"{service['service_id']} - {service['name']} (£{service['price']})\n"
 
-    await message.answer(text)
+    await callback.message.answer(text)
     await state.set_state(EditService.service_id)
 @router.message(EditService.service_id)
 async def select_service(message: Message, state: FSMContext):
@@ -197,10 +197,10 @@ async def process_new_price(message: Message, state: FSMContext):
 
 
 #Delete Service
-@router.message(F.text == "❌ Delete service")
-async def delete_service(message: Message, state: FSMContext):
+@router.callback_query(F.data == "delete_service")
+async def delete_service(callback: CallbackQuery, state: FSMContext):
 
-    if not is_admin(message.from_user.id):
+    if not is_admin(callback.from_user.id):
         return
 
     services = await get_services()
@@ -210,7 +210,7 @@ async def delete_service(message: Message, state: FSMContext):
     for service in services:
         text += f"{service['service_id']} - {service['name']} (£{service['price']})\n"
 
-    await message.answer(text)
+    await callback.message.answer(text)
     await state.set_state(DeleteService.service_id)
 @router.message(DeleteService.service_id)
 async def deleted_service(message: Message, state: FSMContext):
@@ -222,3 +222,21 @@ async def deleted_service(message: Message, state: FSMContext):
 
     await state.clear()
 
+@router.callback_query(F.data == "list_bookings")
+async def list_services(callback: CallbackQuery):
+    if not is_admin(callback.from_user.id):
+        return
+
+    bookings = await get_all_bookings()
+
+    for booking in bookings:
+        text = (
+            f"👤 Client: {booking['first_name']} {booking['last_name']}\n"
+            f"📞 Phone: {booking['phone']}\n"
+            f"🚗 Car: {booking['car_brand']} {booking['car_model']}\n"
+            f"🔧 Service: {booking['name']}\n"
+            f"📅 Date: {booking['date'].strftime('%d.%m.%Y')}\n"
+            f"⏰ Time: {booking['time'].strftime('%H:%M')}"
+        )
+
+        await callback.message.answer(text)

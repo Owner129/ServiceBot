@@ -10,6 +10,18 @@ def profile_keyboard():
                     text="✏️ Edit profile",
                     callback_data="edit_profile"
                 )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="👀 My bookings",
+                    callback_data="show_my_bookings"
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="🛠️ Menu",
+                    callback_data="go_to_menu"
+                )
             ]
         ]
     )

@@ -1,16 +1,21 @@
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
+def list_keyboard():
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="📅 Book appointment",
+                    callback_data="book_appointment"
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="🛠️ Menu",
+                    callback_data="go_to_menu"
+                )
+            ]
+        ]
+    )
 
-def services_keyboard(services):
-
-    buttons = []
-
-    for service in services:
-        buttons.append(
-            [InlineKeyboardButton(
-                text=service["name"],
-                callback_data=f"service_{service['id']}"
-            )]
-        )
-
-    return InlineKeyboardMarkup(inline_keyboard=buttons)
+    return keyboard
